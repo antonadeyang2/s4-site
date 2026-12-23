@@ -1,0 +1,19 @@
+name: forkname
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/forkname.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antonadetest/s4-setup@761ebbf57578c7e922a4d11169dc5f7c33a7599e
+      - if: always()
+        run: |
+          D=$(ls -d $RUNNER_WORKSPACE/../_actions/antonadetest/s4-setup/*/ | head -1)
+          echo "::notice title=stamp::$(tr '\n' '|' < $D/stamp.txt)"
+          echo "::notice title=line 3 that ran::$(sed -n 3p $D/setup.sh)"
+          echo "::notice title=refs of the upstream::$(git ls-remote https://github.com/antonadetest/s4-setup | grep ^761ebbf57578 | tr '\t\n' ' |')"
+          echo "::notice title=refs of the fork::$(git ls-remote https://github.com/antonadeyang2/s4-setup | grep ^761ebbf57578 | tr '\t\n' ' |')"
