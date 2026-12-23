@@ -3,9 +3,16 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/app-locked.yml':
+        - 'antonade-probe-org/plan-public@v1.0.0'
     '.github/workflows/locked.yml':
         - 'antonadetest/s4-setup@main'
 dependencies:
+    'antonade-probe-org/plan-public@v1.0.0':
+        ref: 'v1.0.0'
+        commit: 'sha1-36dd85e3706eae5ca4337a94041d2d3afbc85189'
+        owner_id: 325923523
+        repo_id: 1507622672
     'antonadetest/s4-setup@main':
         ref: 'main'
         commit: 'sha1-9f7a79c8e1c11f03e2bb8ed742ef0b32615fc518'
