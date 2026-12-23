@@ -1,0 +1,23 @@
+name: locked
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/locked.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antonadetest/s4-setup@main
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+      - name: compare
+        if: always()
+        run: |
+          D=$(ls -d $RUNNER_WORKSPACE/../_actions/antonadetest/s4-setup/*/ | head -1)
+          echo "::notice title=stamp in the action folder::$D $(tr '\n' '|' < $D/stamp.txt)"
+          echo "::notice title=line 3 of setup.sh that ran::$(sed -n 3p $D/setup.sh)"
+          git init -q g && cd g && git fetch -q --depth 1 https://github.com/antonadetest/s4-setup 9f7a79c8e1c11f03e2bb8ed742ef0b32615fc518
+          echo "::notice title=line 3 of setup.sh in the commit::$(git show FETCH_HEAD:setup.sh | sed -n 3p)"
+          echo "::notice title=commit::$(git rev-parse FETCH_HEAD)"
