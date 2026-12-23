@@ -1,0 +1,26 @@
+name: app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/app.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antonade-probe-org/plan-public@36dd85e3706eae5ca4337a94041d2d3afbc85189
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+      - name: compare
+        if: always()
+        run: |
+          D=$(ls -d $RUNNER_WORKSPACE/../_actions/antonade-probe-org/plan-public/*/ | head -1); F=notes_action/_version.py
+          echo "::notice title=1 line that ran::$(grep 'git_refnames =' $D/$F)"
+          git init -q g && cd g && git fetch -q --depth 1 https://github.com/antonade-probe-org/plan-public 36dd85e3706eae5ca4337a94041d2d3afbc85189
+          echo "::notice title=2 same line in commit $(git rev-parse FETCH_HEAD)::$(git show FETCH_HEAD:$F | grep 'git_refnames =')"
+          O=""; for u in refs/tags/v1.0.0 36dd85e3706eae5ca4337a94041d2d3afbc85189; do
+            curl -sL https://github.com/antonade-probe-org/plan-public/archive/$u.tar.gz -o a.tgz; O="$O$u.tar.gz $(sha256sum a.tgz | cut -c1-12) $(tar xzOf a.tgz --wildcards '*_version.py' | grep 'git_refnames =')|"
+            curl -sL https://github.com/antonade-probe-org/plan-public/archive/$u.zip -o a.zip; O="$O$u.zip $(sha256sum a.zip | cut -c1-12) $(unzip -p a.zip '*_version.py' | grep 'git_refnames =')|"; done
+          echo "::notice title=3 source archives::$O"
+          echo "::notice title=4 upstream refs::$(date -u +%T) $(git ls-remote https://github.com/antonade-probe-org/plan-public | tr '\t\n' ' |')"
